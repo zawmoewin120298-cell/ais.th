@@ -1,17 +1,16 @@
-
 #!/usr/bin/env bash
 set -u
 
 # =============================================
 # Railway VPN Multi-Tunnel Server
-# Ngrok + Cloudflare + LocalXpose
+# Ngrok + Cloudflare + LocalXpose + DuckDNS
 # Xray + Caddy + OpenResty
 # Hysteria2 + DNSTT + Python Relay
 # =============================================
 
 APP_PORT="${PORT:-8080}"
 
-mkdir -p /var/log/app /var/log /etc/nginx/cdn
+mkdir -p /var/log/app /var/log /etc/nginx/cdn /etc/hysteria
 
 echo "=========================================="
 echo " Starting Railway Multi-Service Server"
@@ -27,6 +26,11 @@ LX_TOKEN="${LX_ACCESS_TOKEN:-${LOCLX_ACCESS_TOKEN:-}}"
 
 # Remove accidental whitespace around token
 LX_TOKEN="$(printf '%s' "$LX_TOKEN" | tr -d '[:space:]')"
+
+# DuckDNS settings (domain without .duckdns.org)
+DUCKDNS_TOKEN="$(printf '%s' "${DUCKDNS_TOKEN:-}" | tr -d '[:space:]')"
+DUCKDNS_DOMAIN="$(printf '%s' "${DUCKDNS_DOMAIN:-openspeedtestnet}" | tr -d '[:space:]')"
+DUCKDNS_IP="$(printf '%s' "${DUCKDNS_IP:-}" | tr -d '[:space:]')"
 
 # =============================================
 # 1. Sync Runtime Secrets
@@ -60,6 +64,34 @@ do
 done
 
 sleep 1
+
+# =============================================
+# 2.5 DuckDNS Auto Update
+# =============================================
+
+if [ -n "$DUCKDNS_TOKEN" ] && [ -n "$DUCKDNS_DOMAIN" ]; then
+
+    echo "[DuckDNS] Starting updater for ${DUCKDNS_DOMAIN}.duckdns.org..."
+
+    (
+        while true; do
+            if [ -n "$DUCKDNS_IP" ]; then
+                curl -fsS "https://www.duckdns.org/update?domains=${DUCKDNS_DOMAIN}&token=${DUCKDNS_TOKEN}&ip=${DUCKDNS_IP}" \
+                    >> /var/log/duckdns.log 2>&1 || true
+            else
+                curl -fsS "https://www.duckdns.org/update?domains=${DUCKDNS_DOMAIN}&token=${DUCKDNS_TOKEN}&ip=" \
+                    >> /var/log/duckdns.log 2>&1 || true
+            fi
+
+            echo "" >> /var/log/duckdns.log
+            sleep 300
+        done
+    ) &
+
+    echo "[DuckDNS] Process launched"
+else
+    echo "[DuckDNS] DUCKDNS_TOKEN missing, skipping"
+fi
 
 # =============================================
 # 3. Xray
@@ -243,6 +275,16 @@ fi
 if [ "${VPS_MODE:-false}" = "true" ] && \
    [ -f /app/hysteria.yaml ]; then
 
+    if [ ! -f /etc/hysteria/server.crt ] || [ ! -f /etc/hysteria/server.key ]; then
+        echo "[Hysteria] Generating self-signed certificate..." >> /var/log/hysteria.log
+        openssl req -x509 -newkey rsa:2048 -nodes \
+            -keyout /etc/hysteria/server.key \
+            -out /etc/hysteria/server.crt \
+            -days 365 \
+            -subj "/CN=${DUCKDNS_DOMAIN:-openspeedtestnet}.duckdns.org" \
+            >> /var/log/hysteria.log 2>&1 || true
+    fi
+
     echo "[Hysteria] Starting..."
 
     (
@@ -336,6 +378,7 @@ echo " Service startup completed"
 echo " Ngrok:        ${NGROK_AUTHTOKEN:+ENABLED}"
 echo " Cloudflared:  ${TUNNEL_TOKEN:+ENABLED}"
 echo " LocalXpose:   ${LX_TOKEN:+ENABLED}"
+echo " DuckDNS:      ${DUCKDNS_TOKEN:+ENABLED}"
 echo " OpenResty:    PORT ${APP_PORT}"
 echo "=========================================="
 
