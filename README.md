@@ -1,3 +1,9 @@
+# https://www.duckdns.org/domains
+Railway Variables name=[DUCKDNS_TOKEN] (ဒီးနေရာမှာ TOKENထက်ပါ)
+
+
+
+
 # 1 
 အသုံးပြုမယ့် Env Variable
 Railway / Docker env ထဲမှာ LOCLX_ACCESS_TOKEN ကို ထည့်ပေးရုံပါပဲ (LX_ACCESS_TOKEN မထည့်ထားရင် မရပါဘူး
