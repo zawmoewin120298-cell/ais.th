@@ -1,4 +1,7 @@
-# https://www.duckdns.org/domains
+# DUCKDNS_DOMAIN=trueth) ကို ထည့်သိမ်းပြီး deploy ပြန်လုပ်ပါ။
+domain ကကိုထက်ထာတဲ့domainကိုပြောင်းရမှာမှာ start.sh မှာ
+
+https://www.duckdns.org/domains
 Railway Variables name=[DUCKDNS_TOKEN] (ဒီးနေရာမှာ TOKENထက်ပါ)
 
 
