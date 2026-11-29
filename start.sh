@@ -29,7 +29,7 @@ LX_TOKEN="$(printf '%s' "$LX_TOKEN" | tr -d '[:space:]')"
 
 # DuckDNS settings (domain without .duckdns.org)
 DUCKDNS_TOKEN="$(printf '%s' "${DUCKDNS_TOKEN:-}" | tr -d '[:space:]')"
-DUCKDNS_DOMAIN="$(printf '%s' "${DUCKDNS_DOMAIN:-openspeedtestnet}" | tr -d '[:space:]')"
+DUCKDNS_DOMAIN="$(printf '%s' "${DUCKDNS_DOMAIN:-trueth}" | tr -d '[:space:]')"
 DUCKDNS_IP="$(printf '%s' "${DUCKDNS_IP:-}" | tr -d '[:space:]')"
 
 # =============================================
@@ -281,7 +281,7 @@ if [ "${VPS_MODE:-false}" = "true" ] && \
             -keyout /etc/hysteria/server.key \
             -out /etc/hysteria/server.crt \
             -days 365 \
-            -subj "/CN=${DUCKDNS_DOMAIN:-openspeedtestnet}.duckdns.org" \
+            -subj "/CN=${DUCKDNS_DOMAIN:-trueth}.duckdns.org" \
             >> /var/log/hysteria.log 2>&1 || true
     fi
 
