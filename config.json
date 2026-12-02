@@ -93,7 +93,7 @@
       "streamSettings": {
         "network": "xhttp",
         "xhttpSettings": {
-          "host": "app.rtafmith.kdns.fr",
+          "host": "wwwopensignalcom.up.railway.app",
           "path": "/vpn-xhttp",
           "mode": "auto",
           "xPaddingBytes": "100-1000",
