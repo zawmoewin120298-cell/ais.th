@@ -325,6 +325,10 @@ COPY ./my-website/ /usr/local/openresty/nginx/html/
 COPY ./hysteria.yaml /app/hysteria.yaml
 COPY ./py_sni_relay.py /app/py_sni_relay.py
 COPY ./start.sh /start.sh
+WORKDIR /app/doh
+COPY package*.json ./
+RUN npm install --omit=dev
+COPY app.js dns-server.js ./
 
 RUN printf '#!/usr/bin/env bash\n\
 set -u\n\
