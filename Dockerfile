@@ -22,12 +22,11 @@ RUN go mod download \
 FROM openresty/openresty:1.25.3.1-0-bookworm-fat
 
 # =============================================
-# 1. Install Dependencies (including Node.js & npm)
+# 1. Install Dependencies
 # =============================================
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl wget unzip openssl ca-certificates \
     python3 python3-requests \
-    nodejs npm \
     iptables iproute2 net-tools procps squid \
     stunnel4 \
     debian-keyring debian-archive-keyring apt-transport-https gpg \
@@ -111,7 +110,7 @@ RUN chmod +x /usr/local/bin/sni-spoofing
 # =============================================
 # 7. Create Directories & Log Dirs
 # =============================================
-RUN mkdir -p /etc/xray /cache /usr/local/openresty/nginx/html /app /app/doh /etc/dnstt \
+RUN mkdir -p /etc/xray /cache /usr/local/openresty/nginx/html /app /etc/dnstt \
     /etc/nginx/cdn /root/.config/playit_gg /root/.localxpose /var/log/supervisor \
     /var/log/squid /var/spool/squid \
     /etc/stunnel /var/run/stunnel /var/log/stunnel /var/log/app
@@ -326,23 +325,11 @@ COPY ./my-website/ /usr/local/openresty/nginx/html/
 COPY ./hysteria.yaml /app/hysteria.yaml
 COPY ./py_sni_relay.py /app/py_sni_relay.py
 COPY ./start.sh /start.sh
+WORKDIR /app/doh
+COPY package*.json ./
+RUN npm install --omit=dev
+COPY app.js dns-server.js ./
 
-RUN mkdir -p /app/doh
-COPY ./app.js /app/doh/app.js
-RUN cd /app/doh && npm init -y >/dev/null 2>&1 && npm install --omit=dev dns2
-
-WORKDIR /app
-RUN printf '#!/usr/bin/env bash\n\
-set -u\n\
-echo "[Entrypoint] Running QuanticData check..."\n\
-python3 /app/fetch_quanticdata.py || true\n\
-if [ -f /app/doh/app.js ]; then\n\
-  echo "[Entrypoint] Starting DoH DNS forwarder on 127.0.0.1:5053..."\n\
-  (cd /app/doh && node /app/doh/app.js >> /var/log/app/doh.log 2>&1) &\n\
-fi\n\
-exec "$@"\n' > /entrypoint.sh \
-    && chmod +x /entrypoint.sh /start.sh /app/py_sni_relay.py \
-    && chmod 755 /cache
 
 # =============================================
 # 11. Ports & Environment
