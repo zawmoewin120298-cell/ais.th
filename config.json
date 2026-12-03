@@ -37,7 +37,12 @@
       },
       "sniffing": {
         "enabled": true,
-        "destOverride": ["http", "tls", "quic", "fakedns"],
+        "destOverride": [
+          "http",
+          "tls",
+          "quic",
+          "fakedns"
+        ],
         "routeOnly": false
       },
       "sockopt": {
@@ -69,7 +74,12 @@
       },
       "sniffing": {
         "enabled": true,
-        "destOverride": ["http", "tls", "quic", "fakedns"],
+        "destOverride": [
+          "http",
+          "tls",
+          "quic",
+          "fakedns"
+        ],
         "routeOnly": false
       },
       "sockopt": {
@@ -107,7 +117,12 @@
       },
       "sniffing": {
         "enabled": true,
-        "destOverride": ["http", "tls", "quic", "fakedns"],
+        "destOverride": [
+          "http",
+          "tls",
+          "quic",
+          "fakedns"
+        ],
         "routeOnly": false
       },
       "sockopt": {
@@ -136,7 +151,12 @@
       },
       "sniffing": {
         "enabled": true,
-        "destOverride": ["http", "tls", "quic", "fakedns"],
+        "destOverride": [
+          "http",
+          "tls",
+          "quic",
+          "fakedns"
+        ],
         "routeOnly": false
       },
       "sockopt": {
@@ -156,7 +176,10 @@
       },
       "sniffing": {
         "enabled": true,
-        "destOverride": ["http", "tls"],
+        "destOverride": [
+          "http",
+          "tls"
+        ],
         "routeOnly": false
       },
       "sockopt": {
@@ -190,6 +213,7 @@
   ],
   "dns": {
     "servers": [
+      "127.0.0.1:5053",
       "https://1.1.1.1/dns-query",
       "https://8.8.8.8/dns-query",
       "1.1.1.1",
