@@ -5,7 +5,7 @@ set -u
 # Railway VPN Multi-Tunnel Server
 # Ngrok + Cloudflare + LocalXpose + DuckDNS
 # Xray + Caddy + OpenResty
-# Hysteria2 + DNSTT + Python Relay
+# Hysteria2 + DNSTT + Python Relay + DoH DNS
 # =============================================
 
 APP_PORT="${PORT:-8080}"
@@ -58,12 +58,41 @@ fi
 
 echo "[Init] Cleaning old processes..."
 
-for service in xray caddy cloudflared ngrok loclx hysteria dnstt-server openresty
+for service in xray caddy cloudflared ngrok loclx hysteria dnstt-server openresty node
 do
     pkill -x "$service" 2>/dev/null || true
 done
 
 sleep 1
+
+# =============================================
+# 2.2 DoH DNS Forwarder (127.0.0.1:5053)
+# =============================================
+
+DOH_ENABLED="NO"
+
+if [ -f /app/doh/app.js ] && command -v node >/dev/null 2>&1; then
+    DOH_ENABLED="ENABLED"
+    echo "[DoH] Starting DNS forwarder on 127.0.0.1:5053..."
+
+    (
+        cd /app/doh || exit 1
+        while true; do
+            node /app/doh/app.js \
+                >> /var/log/app/doh.log 2>&1 || true
+
+            echo "[DoH] Restarting in 3 seconds..." \
+                >> /var/log/app/doh.log
+
+            sleep 3
+        done
+    ) &
+
+    sleep 1
+    echo "[DoH] Process launched"
+else
+    echo "[DoH] /app/doh/app.js or node missing, skipping"
+fi
 
 # =============================================
 # 2.5 DuckDNS Auto Update
@@ -375,6 +404,7 @@ fi
 
 echo "=========================================="
 echo " Service startup completed"
+echo " DoH (5053):   ${DOH_ENABLED}"
 echo " Ngrok:        ${NGROK_AUTHTOKEN:+ENABLED}"
 echo " Cloudflared:  ${TUNNEL_TOKEN:+ENABLED}"
 echo " LocalXpose:   ${LX_TOKEN:+ENABLED}"
