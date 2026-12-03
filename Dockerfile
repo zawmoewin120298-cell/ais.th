@@ -327,10 +327,14 @@ COPY ./hysteria.yaml /app/hysteria.yaml
 COPY ./py_sni_relay.py /app/py_sni_relay.py
 COPY ./start.sh /start.sh
 
-WORKDIR /app/doh
-COPY package*.json ./
-RUN npm install --omit=dev
-COPY app.js dns-server.js ./
+RUN mkdir -p /app/doh
+COPY ./app.js /app/doh/app.js
+COPY ./dns-server.js /app/doh/dns-server.js
+RUN if [ -f ./package.json ]; then \
+        cp ./package.json /app/doh/ && cd /app/doh && npm install --omit=dev; \
+    else \
+        cd /app/doh && npm init -y >/dev/null 2>&1 && npm install --omit=dev dns2; \
+    fi
 
 WORKDIR /app
 RUN printf '#!/usr/bin/env bash\n\
@@ -344,6 +348,7 @@ fi\n\
 exec "$@"\n' > /entrypoint.sh \
     && chmod +x /entrypoint.sh /start.sh /app/py_sni_relay.py \
     && chmod 755 /cache
+
 
 # =============================================
 # 11. Ports & Environment
