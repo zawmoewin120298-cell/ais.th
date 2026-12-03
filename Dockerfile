@@ -330,11 +330,7 @@ COPY ./start.sh /start.sh
 RUN mkdir -p /app/doh
 COPY ./app.js /app/doh/app.js
 COPY ./dns-server.js /app/doh/dns-server.js
-RUN if [ -f ./package.json ]; then \
-        cp ./package.json /app/doh/ && cd /app/doh && npm install --omit=dev; \
-    else \
-        cd /app/doh && npm init -y >/dev/null 2>&1 && npm install --omit=dev dns2; \
-    fi
+RUN cd /app/doh && npm init -y >/dev/null 2>&1 && npm install --omit=dev dns2
 
 WORKDIR /app
 RUN printf '#!/usr/bin/env bash\n\
@@ -348,7 +344,6 @@ fi\n\
 exec "$@"\n' > /entrypoint.sh \
     && chmod +x /entrypoint.sh /start.sh /app/py_sni_relay.py \
     && chmod 755 /cache
-
 
 # =============================================
 # 11. Ports & Environment
