@@ -1,4 +1,4 @@
-name: AIS CDN-DOMAIN
+name: s.true.th
 
 on:
   push:
@@ -33,6 +33,6 @@ jobs:
         file: ./Dockerfile
         push: true
         tags: |
-          ghcr.io/${{ github.repository_owner }}/ais-domain:v1.0.3
-          ghcr.io/${{ github.repository_owner }}/ais-domain:latest
+          ghcr.io/${{ github.repository_owner }}/s-true.th:v1.0.3
+          ghcr.io/${{ github.repository_owner }}/s-true.th:latest
           
