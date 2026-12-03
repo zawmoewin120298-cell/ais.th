@@ -329,7 +329,6 @@ COPY ./start.sh /start.sh
 
 RUN mkdir -p /app/doh
 COPY ./app.js /app/doh/app.js
-COPY ./dns-server.js /app/doh/dns-server.js
 RUN cd /app/doh && npm init -y >/dev/null 2>&1 && npm install --omit=dev dns2
 
 WORKDIR /app
